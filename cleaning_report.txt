@@ -1,0 +1,284 @@
+
+================================================================================
+  STEP 1 - Load raw data
+================================================================================
+File   : C:\Users\Youssef Elshamandy\OneDrive\Desktop\data cleaning\Telco_Cusomer_Churn 3.csv
+Shape  : 7,043 rows x 21 columns
+Columns: ['customerID', 'gender', 'SeniorCitizen', 'Partner', 'Dependents', 'tenure', 'PhoneService', 'MultipleLines', 'InternetService', 'OnlineSecurity', 'OnlineBackup', 'DeviceProtection', 'TechSupport', 'StreamingTV', 'StreamingMovies', 'Contract', 'PaperlessBilling', 'PaymentMethod', 'MonthlyCharges', 'TotalCharges', 'Churn']
+
+================================================================================
+  STEP 2 - Structural inspection
+================================================================================
+
+--- Raw dtypes (all loaded as string) ---
+              Column   Dtype
+0         customerID  object
+1             gender  object
+2      SeniorCitizen  object
+3            Partner  object
+4         Dependents  object
+5             tenure  object
+6       PhoneService  object
+7      MultipleLines  object
+8    InternetService  object
+9     OnlineSecurity  object
+10      OnlineBackup  object
+11  DeviceProtection  object
+12       TechSupport  object
+13       StreamingTV  object
+14   StreamingMovies  object
+15          Contract  object
+16  PaperlessBilling  object
+17     PaymentMethod  object
+18    MonthlyCharges  object
+19      TotalCharges  object
+20             Churn  object
+
+--- First 5 rows ---
+   customerID  gender SeniorCitizen Partner Dependents tenure PhoneService     MultipleLines InternetService OnlineSecurity OnlineBackup DeviceProtection TechSupport StreamingTV StreamingMovies        Contract PaperlessBilling              PaymentMethod MonthlyCharges TotalCharges Churn
+0  7590-VHVEG  Female             0     Yes         No      1           No  No phone service             DSL             No          Yes               No          No          No              No  Month-to-month              Yes           Electronic check          29.85        29.85    No
+1  5575-GNVDE    Male             0      No         No     34          Yes                No             DSL            Yes           No              Yes          No          No              No        One year               No               Mailed check          56.95       1889.5    No
+2  3668-QPYBK    Male             0      No         No      2          Yes                No             DSL            Yes          Yes               No          No          No              No  Month-to-month              Yes               Mailed check          53.85       108.15   Yes
+3  7795-CFOCW    Male             0      No         No     45           No  No phone service             DSL            Yes           No              Yes         Yes          No              No        One year               No  Bank transfer (automatic)           42.3      1840.75    No
+4  9237-HQITU  Female             0      No         No      2          Yes                No     Fiber optic             No           No               No          No          No              No  Month-to-month              Yes           Electronic check           70.7       151.65   Yes
+
+--- Unique value counts per column ---
+              Column  Unique_Values
+0         customerID           7043
+1             gender              2
+2      SeniorCitizen              2
+3            Partner              2
+4         Dependents              2
+5             tenure             73
+6       PhoneService              2
+7      MultipleLines              3
+8    InternetService              3
+9     OnlineSecurity              3
+10      OnlineBackup              3
+11  DeviceProtection              3
+12       TechSupport              3
+13       StreamingTV              3
+14   StreamingMovies              3
+15          Contract              3
+16  PaperlessBilling              2
+17     PaymentMethod              4
+18    MonthlyCharges           1585
+19      TotalCharges           6531
+20             Churn              2
+
+================================================================================
+  STEP 3 - Column name normalisation
+================================================================================
+No renames needed.
+
+================================================================================
+  STEP 4 - Drop completely empty rows/columns
+================================================================================
+All-NaN columns dropped : none
+All-NaN rows dropped    : 0
+
+================================================================================
+  STEP 5 - Duplicate detection & removal
+================================================================================
+Full duplicate rows     : 0
+customerID duplicates   : 0
+Rows after dedup        : 7,043
+
+================================================================================
+  STEP 6 - Missing value analysis
+================================================================================
+Columns with NaN (1):
+              Missing_Count  Missing_%
+TotalCharges             11       0.16
+
+================================================================================
+  STEP 7 - TotalCharges whitespace fix & numeric casting
+================================================================================
+TotalCharges NaN count  : 11
+Imputed 11 TotalCharges values as tenure * MonthlyCharges.
+TotalCharges NaN after cast: 0
+
+--- Numeric columns after casting ---
+            tenure  MonthlyCharges  TotalCharges
+count  7043.000000     7043.000000   7043.000000
+mean     32.371149       64.761692   2279.734304
+std      24.559481       30.090047   2266.794470
+min       0.000000       18.250000      0.000000
+25%       9.000000       35.500000    398.550000
+50%      29.000000       70.350000   1394.550000
+75%      55.000000       89.850000   3786.600000
+max      72.000000      118.750000   8684.800000
+
+================================================================================
+  STEP 8 - Data-type casting
+================================================================================
+[SeniorCitizen] -> Int64
+[tenure] -> Int64
+[Partner] Yes/No -> Int64
+[Dependents] Yes/No -> Int64
+[PhoneService] Yes/No -> Int64
+[PaperlessBilling] Yes/No -> Int64
+
+--- dtype summary after casting ---
+              Column    Dtype
+0         customerID   object
+1             gender   object
+2      SeniorCitizen    Int64
+3            Partner    Int64
+4         Dependents    Int64
+5             tenure    Int64
+6       PhoneService    Int64
+7      MultipleLines   object
+8    InternetService   object
+9     OnlineSecurity   object
+10      OnlineBackup   object
+11  DeviceProtection   object
+12       TechSupport   object
+13       StreamingTV   object
+14   StreamingMovies   object
+15          Contract   object
+16  PaperlessBilling    Int64
+17     PaymentMethod   object
+18    MonthlyCharges  float64
+19      TotalCharges  float64
+20             Churn   object
+
+================================================================================
+  STEP 9 - Categorical domain validation
+================================================================================
+  [gender] OK - all values in valid domain (2 categories)
+  [Partner] OK - all values in valid domain (2 categories)
+  [Dependents] OK - all values in valid domain (2 categories)
+  [PhoneService] OK - all values in valid domain (2 categories)
+  [MultipleLines] OK - all values in valid domain (3 categories)
+  [InternetService] OK - all values in valid domain (3 categories)
+  [OnlineSecurity] OK - all values in valid domain (3 categories)
+  [OnlineBackup] OK - all values in valid domain (3 categories)
+  [DeviceProtection] OK - all values in valid domain (3 categories)
+  [TechSupport] OK - all values in valid domain (3 categories)
+  [StreamingTV] OK - all values in valid domain (3 categories)
+  [StreamingMovies] OK - all values in valid domain (3 categories)
+  [Contract] OK - all values in valid domain (3 categories)
+  [PaperlessBilling] OK - all values in valid domain (2 categories)
+  [PaymentMethod] OK - all values in valid domain (4 categories)
+  [Churn] OK - all values in valid domain (2 categories)
+  [SeniorCitizen] OK - all values in valid domain (2 categories)
+
+================================================================================
+  STEP 10 - Numeric range & outlier detection
+================================================================================
+
+--- Range validation (business rules) ---
+  [tenure] All values within [0, 72]
+  [MonthlyCharges] All values within [0, 200]
+  [TotalCharges] All values within [0, 10000]
+
+--- IQR outlier detection ---
+           Column      Q1       Q3      IQR  Lower fence  Upper fence  Outliers (IQR)
+0          tenure    9.00    55.00    46.00       -60.00       124.00               0
+1  MonthlyCharges   35.50    89.85    54.35       -46.02       171.38               0
+2    TotalCharges  398.55  3786.60  3388.05     -4683.52      8868.67               0
+
+--- Z-score outliers (|z| > 3) — informational only ---
+  [tenure] |z|>3 count: 0
+  [MonthlyCharges] |z|>3 count: 0
+  [TotalCharges] |z|>3 count: 0
+
+================================================================================
+  STEP 11 - Churn target encoding
+================================================================================
+Churn: Yes->1, No->0  (Int64)
+Churn distribution:
+Churn
+0    5174
+1    1869
+Churn rate: 26.54%
+
+================================================================================
+  STEP 12 - Before vs. After summary
+================================================================================
+                      Metric   Before    After
+0                       Rows  7043.00  7043.00
+1                    Columns    21.00    21.00
+2        Total missing (NaN)    11.00     0.00
+3      Fully duplicated rows     0.00     0.00
+4      customerID duplicates     0.00     0.00
+5  TotalCharges blanks fixed    11.00     0.00
+6             Churn rate (%)    26.54    26.54
+
+--- Final dtypes ---
+              Column    Dtype
+0         customerID   object
+1             gender   object
+2      SeniorCitizen    Int64
+3            Partner    Int64
+4         Dependents    Int64
+5             tenure    Int64
+6       PhoneService    Int64
+7      MultipleLines   object
+8    InternetService   object
+9     OnlineSecurity   object
+10      OnlineBackup   object
+11  DeviceProtection   object
+12       TechSupport   object
+13       StreamingTV   object
+14   StreamingMovies   object
+15          Contract   object
+16  PaperlessBilling    Int64
+17     PaymentMethod   object
+18    MonthlyCharges  float64
+19      TotalCharges  float64
+20             Churn    Int64
+
+--- Final numeric statistics ---
+          tenure  MonthlyCharges  TotalCharges
+count     7043.0     7043.000000   7043.000000
+mean   32.371149       64.761692   2279.734304
+std    24.559481       30.090047   2266.794470
+min          0.0       18.250000      0.000000
+25%          9.0       35.500000    398.550000
+50%         29.0       70.350000   1394.550000
+75%         55.0       89.850000   3786.600000
+max         72.0      118.750000   8684.800000
+
+--- Categorical value distributions (final) ---
+
+  [gender]
+gender
+Male      3555
+Female    3488
+
+  [SeniorCitizen]
+SeniorCitizen
+0    5901
+1    1142
+
+  [InternetService]
+InternetService
+Fiber optic    3096
+DSL            2421
+No             1526
+
+  [Contract]
+Contract
+Month-to-month    3875
+Two year          1695
+One year          1473
+
+  [PaymentMethod]
+PaymentMethod
+Electronic check             2365
+Mailed check                 1612
+Bank transfer (automatic)    1544
+Credit card (automatic)      1522
+
+  [Churn]
+Churn
+0    5174
+1    1869
+
+================================================================================
+  STEP 13 - Save cleaned dataset
+================================================================================
+Saved : C:\Users\Youssef Elshamandy\OneDrive\Desktop\data cleaning\Telco_Customer_Churn_CLEANED.csv
+Shape : 7,043 rows x 21 columns
